@@ -4,20 +4,33 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Killer Game</title>
-    <script src="https://jsdelivr.net"></script>
     <style>
-        body { background-color: #0f172a; color: #f8fafc; font-family: system-ui, sans-serif; }
-        .tab-btn.active { background-color: #3b82f6; color: white; }
+        body { background-color: #0f172a; color: #f8fafc; font-family: system-ui, sans-serif; padding: 15px; max-width: 500px; margin: 0 auto; }
+        input, select, textarea { w-index: 100; width: 100%; padding: 12px; margin-bottom: 10px; border-radius: 8px; background: #1e293b; border: 1px solid #475569; color: white; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; border-radius: 8px; border: none; font-weight: bold; cursor: pointer; margin-top: 5px; color: white; }
+        .btn-blue { background: #2563eb; }
+        .btn-slate { background: #475569; }
+        .btn-green { background: #10b981; }
+        .btn-red { background: #ef4444; }
+        .card { background: #1e293b; padding: 15px; border-radius: 12px; border: 1px solid #334155; margin-bottom: 15px; }
+        .tabs { display: flex; background: #1e293b; padding: 5px; border-radius: 8px; margin-bottom: 15px; }
+        .tab-btn { flex: 1; padding: 10px; background: transparent; color: #94a3b8; font-size: 14px; margin: 0; }
+        .tab-btn.active { background: #2563eb; color: white; }
+        .hidden { display: none !important; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .grid-1 { display: grid; grid-template-columns: 1fr; gap: 15px; }
+        .shop-img { width: 100%; height: 160px; object-fit: cover; border-radius: 8px; }
+        .inv-img { width: 100%; height: 100px; object-fit: cover; border-radius: 8px; }
+        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: flex; align-items: center; justify-content: center; padding: 20px; }
     </style>
 </head>
-<body class="p-4 max-w-md mx-auto">
+<body>
 
     <script type="module">
         import { initializeApp } from "https://gstatic.com";
         import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "https://gstatic.com";
         import { getFirestore, doc, setDoc, getDoc, updateDoc, arrayUnion, collection, getDocs } from "https://gstatic.com";
 
-        // Ваши рабочие ключи Firebase
         const firebaseConfig = {
             apiKey: "AIzaSyAVxWxR4Wht3TZJM2RmQCBeMm9NSlILoWw",
             authDomain: "://firebaseapp.com",
@@ -27,13 +40,8 @@
             appId: "1:309932543464:web:49e8fefdd70ef5d226e85d"
         };
         
-        // --- НАСТРОЙКА АДМИНА И КАРТИНОК ---
-        // ЗАМЕНИТЕ ЭТОТ ТЕКСТ НА ВАШУ РЕАЛЬНУЮ ПОЧТУ ПОСЛЕ РЕГИСТРАЦИИ:
-        const ADMIN_EMAIL = "ВАШ_EMAIL"; 
-        
-        // Ваш рабочий токен ImgBB успешно подключен!
+        const ADMIN_EMAIL = "ВСТАВЬТЕ_СЮДА_ВАШ_EMAIL"; 
         const IMGBB_API_KEY = "9036a0d6a5caf9f166870c6ee5707e47"; 
-        // ------------------------------------
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
@@ -42,84 +50,84 @@
         window.authUtils = { auth, db, ADMIN_EMAIL, IMGBB_API_KEY, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, doc, setDoc, getDoc, updateDoc, arrayUnion, collection, getDocs };
     </script>
 
-    <!-- Авторизация -->
-    <div id="auth-screen" class="space-y-4 mt-10">
-        <h1 class="text-3xl font-extrabold text-center text-blue-500 tracking-wide">KILLER GAME</h1>
-        <div class="bg-slate-800 p-6 rounded-2xl shadow-xl space-y-4 border border-slate-700">
-            <input id="auth-email" type="email" placeholder="Email игрока" class="w-full p-3 rounded-xl bg-slate-900 border border-slate-700 focus:outline-none focus:border-blue-500">
-            <input id="auth-pass" type="password" placeholder="Пароль" class="w-full p-3 rounded-xl bg-slate-900 border border-slate-700 focus:outline-none focus:border-blue-500">
-            <button onclick="login()" class="w-full bg-blue-600 hover:bg-blue-700 p-3 rounded-xl font-bold transition">Войти</button>
-            <button onclick="register()" class="w-full bg-slate-700 hover:bg-slate-600 p-3 rounded-xl font-medium text-sm transition">Регистрация нового аккаунта</button>
+    <!-- Экран Входа -->
+    <div id="auth-screen">
+        <h1 style="text-align:center; color:#3b82f6;">KILLER GAME</h1>
+        <div class="card">
+            <input id="auth-email" type="email" placeholder="Email игрока">
+            <input id="auth-pass" type="password" placeholder="Пароль">
+            <button onclick="login()" class="btn-blue">Войти</button>
+            <button onclick="register()" class="btn-slate" style="font-size:12px;">Регистрация нового аккаунта</button>
         </div>
     </div>
 
-    <!-- Главный экран игры -->
-    <div id="game-screen" class="hidden space-y-4">
-        <div class="flex justify-between items-center bg-slate-800 p-4 rounded-xl border border-slate-700 mt-2">
+    <!-- Игровой Экран -->
+    <div id="game-screen" class="hidden">
+        <div class="card" style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
             <div>
-                <p id="user-email" class="text-xs text-slate-400">Загрузка...</p>
-                <p class="text-lg font-bold text-amber-400">💵 Баланс: <span id="user-balance">0</span></p>
+                <p id="user-email" style="font-size:11px; color:#94a3b8; margin:0;">Загрузка...</p>
+                <p style="font-size:18px; font-weight:bold; color:#fbbf24; margin:5px 0 0 0;">💵 Баланс: <span id="user-balance">0</span></p>
             </div>
-            <button onclick="logout()" class="text-xs bg-red-900/50 text-red-400 px-3 py-1 rounded-lg border border-red-700/50">Выйти</button>
+            <button onclick="logout()" class="btn-red" style="width:auto; padding:5px 10px; font-size:12px;">Выйти</button>
         </div>
 
-        <div class="flex bg-slate-800 p-1 rounded-xl border border-slate-700 text-sm">
-            <button onclick="switchTab('shop')" id="tab-shop" class="tab-btn flex-1 py-2 rounded-lg font-medium active">🛒 Магазин</button>
-            <button onclick="switchTab('inv')" id="tab-inv" class="tab-btn flex-1 py-2 rounded-lg font-medium">🎒 Инвентарь</button>
-            <button onclick="switchTab('lib')" id="tab-lib" class="tab-btn flex-1 py-2 rounded-lg font-medium">📚 Библиотека</button>
-            <button onclick="switchTab('admin')" id="tab-admin" class="tab-btn flex-1 py-2 rounded-lg font-medium hidden text-rose-400">🛠️ Админ</button>
+        <div class="tabs">
+            <button onclick="switchTab('shop')" id="tab-shop" class="tab-btn active">🛒 Магазин</button>
+            <button onclick="switchTab('inv')" id="tab-inv" class="tab-btn">🎒 Инвентарь</button>
+            <button onclick="switchTab('lib')" id="tab-lib" class="tab-btn">📚 Библиотека</button>
+            <button onclick="switchTab('admin')" id="tab-admin" class="tab-btn hidden" style="color:#f43f5e;">🛠️ Админ</button>
         </div>
 
-        <div id="content-shop" class="tab-content space-y-3">
-            <h2 class="text-xl font-bold text-slate-300">Акции в магазине</h2>
-            <div id="shop-list" class="grid grid-cols-1 gap-3"></div>
+        <div id="content-shop" class="tab-content">
+            <h3>Акции в магазине</h3>
+            <div id="shop-list" class="grid-1"></div>
         </div>
 
-        <div id="content-inv" class="tab-content space-y-3 hidden">
-            <h2 class="text-xl font-bold text-slate-300">Ваш инвентарь</h2>
-            <div id="inv-list" class="grid grid-cols-2 gap-3"></div>
+        <div id="content-inv" class="tab-content hidden">
+            <h3>Ваш инвентарь</h3>
+            <div id="inv-list" class="grid"></div>
         </div>
 
-        <div id="content-lib" class="tab-content space-y-3 hidden">
-            <h2 class="text-xl font-bold text-slate-300">Библиотека коллекций</h2>
-            <div id="lib-list" class="space-y-3"></div>
+        <div id="content-lib" class="tab-content hidden">
+            <h3>Библиотека коллекций</h3>
+            <div id="lib-list" style="display:flex; flex-direction:column; gap:10px;"></div>
         </div>
 
         <!-- Панель Админа -->
-        <div id="content-admin" class="tab-content space-y-4 hidden bg-slate-800 p-4 rounded-xl border border-rose-900/50">
-            <h2 class="text-xl font-bold text-rose-400">Управление игрой</h2>
+        <div id="content-admin" class="tab-content hidden card" style="border-color:#9f1239;">
+            <h3 style="color:#f43f5e; margin-top:0;">Управление игрой</h3>
             
-            <div class="space-y-2 border-b border-slate-700 pb-3">
-                <p class="text-sm font-semibold">💰 Начисление баланса</p>
-                <input id="adm-user-email" type="email" placeholder="Email игрока" class="w-full p-2 text-sm rounded bg-slate-900 border border-slate-700">
-                <input id="adm-amount" type="number" placeholder="Сумма пополнения" class="w-full p-2 text-sm rounded bg-slate-900 border border-slate-700">
-                <button onclick="adminAddBalance()" class="w-full bg-emerald-600 text-sm py-2 rounded font-bold">Начислить</button>
+            <div style="border-bottom:1px solid #334155; padding-bottom:15px; margin-bottom:15px;">
+                <p style="font-size:14px; font-weight:bold; margin-top:0;">💰 Изменить баланс</p>
+                <input id="adm-user-email" type="email" placeholder="Email игрока">
+                <input id="adm-amount" type="number" placeholder="Сумма (можно минус)">
+                <button onclick="adminAddBalance()" class="btn-green">Начислить валюту</button>
             </div>
 
-            <div class="space-y-2">
-                <p class="text-sm font-semibold">📦 Создать новый объект</p>
-                <select id="adm-type" class="w-full p-2 text-sm rounded bg-slate-900 border border-slate-700">
+            <div>
+                <p style="font-size:14px; font-weight:bold;">📦 Создать предмет</p>
+                <select id="adm-type">
                     <option value="shop">В магазин акций</option>
                     <option value="lib">В библиотеку</option>
                 </select>
-                <input id="adm-title" type="text" placeholder="Название предмета" class="w-full p-2 text-sm rounded bg-slate-900 border border-slate-700">
-                <textarea id="adm-desc" placeholder="Описание и свойства текста" class="w-full p-2 text-sm rounded bg-slate-900 border border-slate-700 text-white"></textarea>
-                <input id="adm-price" type="number" placeholder="Цена (для магазина)" class="w-full p-2 text-sm rounded bg-slate-900 border border-slate-700">
-                <input id="adm-collection" type="text" placeholder="Коллекция (Например: Альфа, Оружие)" class="w-full p-2 text-sm rounded bg-slate-900 border border-slate-700">
-                <label class="block text-xs text-slate-400">Картинка:</label>
-                <input id="adm-file" type="file" accept="image/*" class="w-full text-xs text-slate-400">
-                <button onclick="adminCreateItem()" class="w-full bg-rose-600 text-sm py-2 rounded font-bold">Загрузить и опубликовать</button>
+                <input id="adm-title" type="text" placeholder="Название">
+                <textarea id="adm-desc" placeholder="Описание / свойства текста" rows="3"></textarea>
+                <input id="adm-price" type="number" placeholder="Цена (для магазина)">
+                <input id="adm-collection" type="text" placeholder="Коллекция (Например: Альфа)">
+                <label style="font-size:12px; color:#94a3b8; display:block; margin-bottom:5px;">Выбрать картинку:</label>
+                <input id="adm-file" type="file" accept="image/*">
+                <button onclick="adminCreateItem()" class="btn-red">Опубликовать</button>
             </div>
         </div>
     </div>
 
-    <!-- Модальное окно просмотра предмета -->
-    <div id="modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
-        <div class="bg-slate-800 border border-slate-700 p-6 rounded-2xl max-w-sm w-full text-center space-y-4">
-            <img id="modal-img" src="" class="w-full h-48 object-cover rounded-xl shadow-md">
-            <h3 id="modal-title" class="text-xl font-bold text-white"></h3>
-            <p id="modal-desc" class="text-slate-300 text-sm whitespace-pre-wrap"></p>
-            <button onclick="closeModal()" class="w-full bg-slate-600 py-2 rounded-xl font-medium">Закрыть</button>
+    <!-- Модальное окно предметов -->
+    <div id="modal" class="hidden modal">
+        <div class="card" style="max-width:350px; width:100%; text-align:center;">
+            <img id="modal-img" src="" class="shop-img">
+            <h3 id="modal-title" style="margin:10px 0;"></h3>
+            <p id="modal-desc" style="color:#cbd5e1; font-size:14px; text-align:left; white-space:pre-wrap;"></p>
+            <button onclick="closeModal()" class="btn-slate">Закрыть</button>
         </div>
     </div>
 
@@ -147,7 +155,7 @@
                         document.getElementById('game-screen').classList.add('hidden');
                     }
                 });
-            }, 1000);
+            }, 500);
         });
 
         async function login() {
@@ -163,3 +171,15 @@
             const pass = document.getElementById('auth-pass').value;
             try {
                 const res = await createUserWithEmailAndPassword(auth, email, pass);
+                await setDoc(doc(db, "users", res.user.uid), { balance: 0, inventory: [], email: email });
+                alert("Успешно зарегистрирован!");
+            } catch (e) { alert("Ошибка: " + e.message); }
+        }
+
+        async function logout() {
+            await window.authUtils.signOut(window.authUtils.auth);
+            location.reload();
+        }
+
+        async function loadUserData() {
+            const { db, doc, getDoc, setDoc } = window.authUtils;
